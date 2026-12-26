@@ -102,6 +102,13 @@ struct `Arbitrary.Draw Tests` {
     }
 
     @Test
+    func `a dictionary whose keys would meet is not a smaller one`() throws {
+        let pairs = Arbitrary(Arbitrary<Int>.integer(in: 0...99), Arbitrary<Int>.integer(in: 0...99))
+        let smallest = try Self.reduced(pairs.dictionary(0...8)) { $0.count >= 2 }
+        #expect(smallest.allSatisfy { $0 == [0: 0, 1: 0] })
+    }
+
+    @Test
     func `an optional is absent where that fails, else as small as its value`() throws {
         let optional = Arbitrary<Int>.integer(in: 0...1_000).optional()
         #expect(try Self.reduced(optional) { _ in true }.allSatisfy { $0 == nil })
