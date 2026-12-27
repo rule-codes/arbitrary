@@ -9,4 +9,6 @@ public enum _ArbitraryError: Swift::Error, Hashable {
     case exhausted(attempts: Cardinal)
 
     case empty
+
+    case infinite
 }

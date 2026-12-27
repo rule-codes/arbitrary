@@ -1,0 +1,107 @@
+[
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init arithmetic",
+    "digest": "24a2c9161f7c8e73-f03317c9f3534797",
+    "claim": "safe",
+    "reason": "count starts at `var count = 0` and `repeat counted(each part)` adds one for each part of the pack, so it ends at the number of arguments of the call.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init arithmetic",
+    "digest": "80a6d07a4f33e8e8-f03317c9f3534797",
+    "claim": "safe",
+    "reason": "Each pass starts at `var offset = 0`, and `Self(repeat next(each part, each rest))` calls next once for each part, so offset ends at the number of arguments of the call.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init precondition",
+    "digest": "814a2ccdbf25e215-2e0721fd5fb9bf6b",
+    "claim": "safe",
+    "reason": "The count handed over is `Int(clamping: UInt(least))`: an Int made from a UInt is never negative.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init precondition",
+    "digest": "0605e09036866db8-2e0721fd5fb9bf6b",
+    "claim": "safe",
+    "reason": "size comes from `Arbitrary<Int>.Halves(rest: room)`, whose next() returns nothing once `guard rest > 0` fails, so it is at least 1.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init unseen",
+    "digest": "cc101d6a9a21be2a-2e0721fd5fb9bf6b",
+    "claim": "safe",
+    "reason": "The range handed over is a slice of parts.indices, and `var kept = parts` has the same indices.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init precondition",
+    "digest": "9e2297315a138d23-2e0721fd5fb9bf6b",
+    "claim": "safe",
+    "reason": "start comes from `stride(from: 0, to: parts.count, by: size)`, which begins at 0 and goes up, for size comes from `Arbitrary<Int>.Halves(rest: room)`, whose next() returns nothing once `guard rest > 0` fails, so it is at least 1.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init precondition",
+    "digest": "bc6a4557190555ad-2e0721fd5fb9bf6b",
+    "claim": "safe",
+    "reason": "size comes from `Arbitrary<Int>.Halves(rest: room)`, whose next() returns nothing once `guard rest > 0` fails, so it is at least 1.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init index",
+    "digest": "85aef76aec44550d-2e0721fd5fb9bf6b",
+    "claim": "safe",
+    "reason": "position comes from `parts.enumerated()`, so it is an index of parts, and `var changed = parts` has the same indices.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.scalar.swift scalar range",
+    "digest": "47d60ed8f00d3b4e-22d0c6da65441594",
+    "claim": "safe",
+    "reason": "`ordinal` never falls when the scalar rises: `value < 0xD800 ? value : value - 0x800`, and no scalar lies between 0xD800 and 0xDFFF. The bounds of a closed range are in order, so their ordinals are.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.swift element range",
+    "digest": "f9ae5b7a5e486ee1-22d0c6da65441594",
+    "claim": "safe",
+    "reason": "last is the last of `values.indices`, the indices of `let values = Array(values)`, which start at 0.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.swift element index",
+    "digest": "e8b076ad0d4ccf67-22d0c6da65441594",
+    "claim": "safe",
+    "reason": "The index is drawn in `0...last`, with last from `values.indices.last`, and `Draw(whole:toward:)` steps back from it to `toward: 0` and never past it, so it stays an index of values.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.swift choice arithmetic",
+    "digest": "405d430006e13c87-cea2c91b98dd0353",
+    "claim": "safe",
+    "reason": "Each step of `for (weight, option) in options` adds `UInt128(UInt(weight))`, below 2^64, and an array has fewer than 2^63 elements, so the sum stays below 2^127.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Random.Seeded.swift count range",
+    "digest": "8a33fd25b0adeb39-e76ab6816b265476",
+    "claim": "safe",
+    "reason": "The upper bound is `Swift.max(least, UInt(range.upperBound))`, which is never below least.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Swift.BinaryFloatingPoint.swift scales unseen",
+    "digest": "0e4339c2ebefb204-797d480a667fdf73",
+    "claim": "safe",
+    "reason": "sequence(first:next:) takes every value and calls its closure for the next. It is handed 1 and `{ $0 + $0 }`, which adds two floating-point numbers and gives infinity where the sum is too large.",
+    "writer": 9898
+  },
+  {
+    "place": "Sources/Arbitrary/Arbitrary.scalar.swift Arbitrary<Unicode.Scalar>.scalar unrun",
+    "digest": "f72e0f6118fa5c3b",
+    "claim": "unreachable",
+    "reason": "Unicode.Scalar(ordinal:) gives nothing only for a surrogate or a number above 0x10FFFF. It is handed an ordinal between those of two scalars, and `ordinal < 0xD800 ? ordinal : ordinal &+ 0x800` steps over the surrogates. The initializer beneath is optional; leaving a missing value out with compactMap made the reductions of a scalar more than twice as slow (11.2 to 21.4 microseconds).",
+    "writer": 9898
+  }
+]

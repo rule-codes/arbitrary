@@ -3,11 +3,12 @@ extension Arbitrary.Draw where Value: BinaryFloatingPoint {
     public init(number value: Value, in range: ClosedRange<Value>) {
         let target = Swift.min(Swift.max(0, range.lowerBound), range.upperBound)
         self.init(value) { value -> AnySequence<Value> in
-            guard value.isFinite, value != target else { return AnySequence(EmptyCollection()) }
+            guard value.isFinite, target.isFinite, value != target else { return AnySequence(EmptyCollection()) }
             let candidates =
                 value.rounded(.towardZero) == value
                 ? AnySequence(
-                    sequence(first: value / 2 - target / 2) { $0 / 2 }.lazy
+                    Value.scales.lazy
+                        .map { (value / 2 - target / 2) / $0 }
                         .prefix { $0.magnitude >= 0.5 }
                         .map { (value - $0).rounded(value > target ? .down : .up) }
                 )

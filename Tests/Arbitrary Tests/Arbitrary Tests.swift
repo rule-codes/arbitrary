@@ -102,4 +102,46 @@ struct `Arbitrary Tests` {
         let drawn = Set(try (0..<50 as Range<UInt64>).map { try optional.draw(seed: $0).value })
         #expect(drawn == [nil, 1])
     }
+
+    @Test
+    func `an optional is absent once in four`() throws {
+        let optional = Arbitrary<Int>.constant(1).optional()
+        let absent = try (0..<4_000 as Range<UInt64>).count { try optional.draw(seed: $0).value == nil }
+        #expect((850...1_150).contains(absent))
+    }
+
+    @Test(arguments: [-.infinity...0, 0...(.infinity), -.infinity...(.infinity)] as [ClosedRange<Double>])
+    func `a number of a range without an end is refused`(range: ClosedRange<Double>) {
+        #expect(throws: Arbitrary<Double>.Error.infinite) {
+            try Arbitrary<Double>.number(in: range).draw(seed: 1)
+        }
+    }
+
+    @Test
+    func `the widest range of numbers gives a finite one`() throws {
+        let widest = Arbitrary<Double>.number(in: -.greatestFiniteMagnitude...(.greatestFiniteMagnitude))
+        #expect(try (0..<100 as Range<UInt64>).allSatisfy { try widest.draw(seed: $0).value.isFinite })
+    }
+
+    @Test
+    func `a generator that fails hands over its error`() {
+        struct Broken: Random.Generator {
+            mutating func fill(_: inout MutableRawSpan) throws(Random.Error) { throw .entropyNotReady }
+        }
+        var generator = Broken()
+        #expect(throws: Arbitrary<Int>.Error.random(.entropyNotReady)) {
+            try Arbitrary<Int>.integer().draw(using: &generator)
+        }
+    }
+
+    @Test
+    func `a choice takes the greatest weights there are`() throws {
+        let choice = Arbitrary<Int>.choice([
+            (weight: .max, option: .constant(1)),
+            (weight: .max, option: .constant(2)),
+            (weight: .max, option: .constant(3)),
+        ])
+        let drawn = Set(try (0..<100 as Range<UInt64>).map { try choice.draw(seed: $0).value })
+        #expect(drawn == [1, 2, 3])
+    }
 }

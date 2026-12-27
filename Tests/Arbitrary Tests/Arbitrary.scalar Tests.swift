@@ -27,4 +27,11 @@ struct `Arbitrary.scalar Tests` {
             #expect(draw.smallest { _ in true }.value == "α")
         }
     }
+
+    @Test
+    func `the last scalars there are can be drawn`() throws {
+        let last = Arbitrary<Unicode.Scalar>.scalar(in: "\u{10FFFE}"..."\u{10FFFF}")
+        let drawn = Set(try (0..<100 as Range<UInt64>).map { try last.draw(seed: $0).value })
+        #expect(drawn == ["\u{10FFFE}", "\u{10FFFF}"])
+    }
 }

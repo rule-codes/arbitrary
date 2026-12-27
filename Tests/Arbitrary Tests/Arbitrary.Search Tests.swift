@@ -39,6 +39,7 @@ struct `Arbitrary.Search Tests` {
         #expect(!search.isFinished)
         search.accept()
         search.reject()
+        #expect(search.value == 25)
         #expect(search.steps == 25)
     }
 

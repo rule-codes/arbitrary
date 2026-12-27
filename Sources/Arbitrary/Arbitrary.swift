@@ -22,9 +22,7 @@ extension Arbitrary {
     }
 
     public func draw(using generator: inout some Random.Generator) throws(Error) -> Draw {
-        let seed: UInt64
-        do throws(Random.Error) { seed = try generator.word() } catch { throw .random(error) }
-        return try draw(seed: seed)
+        try draw(seed: generator.drawn { source throws(Random.Error) in try source.word() })
     }
 }
 
@@ -91,19 +89,21 @@ extension Arbitrary {
     }
 
     public static func choice(_ options: [(weight: Cardinal, option: Self)]) -> Self {
-        let options = options.filter { $0.weight > .zero }
-        let total = options.reduce(into: UInt128.zero) { $0 += UInt128(UInt($1.weight)) }
-        return Self { source throws(Error) in
-            guard total > 0 else { throw .empty }
-            var remaining = try source.whole(in: 0...(total - 1))
-            var chosen = options.startIndex
-            while remaining >= UInt128(UInt(options[chosen].weight)) {
-                remaining -= UInt128(UInt(options[chosen].weight))
-                chosen += 1
-            }
-            let earlier = options[..<chosen]
+        var total = UInt128.zero
+        var entries: [(end: UInt128, option: Self)] = []
+        entries.reserveCapacity(options.count)
+        for (weight, option) in options where weight > .zero {
+            total += UInt128(UInt(weight))
+            entries.append((end: total, option: option))
+        }
+        return Self { [total, entries] source throws(Error) in
+            guard total > 0,
+                case let drawn = try source.whole(in: 0...(total - 1)),
+                let chosen = entries.firstIndex(where: { drawn < $0.end })
+            else { throw .empty }
+            let earlier = entries[..<chosen]
             let start = source
-            let draw = try options[chosen].option.make(&source)
+            let draw = try entries[chosen].option.make(&source)
             return Draw(draw.value) {
                 let replaced = earlier.lazy.compactMap { entry -> Draw? in
                     var source = start
@@ -121,7 +121,7 @@ extension Arbitrary {
         Arbitrary<[Value]> { [make] source throws(Error) in
             let size = try source.count(in: count)
             var parts: [Draw] = []
-            for _ in 0..<size { parts.append(try make(&source)) }
+            while parts.count < size { parts.append(try make(&source)) }
             return Arbitrary<[Value]>.Draw(parts, least: count.lowerBound)
         }
     }

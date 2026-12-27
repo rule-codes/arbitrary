@@ -74,7 +74,8 @@ extension Arbitrary.Draw {
     public init<each Part>(_ part: repeat Arbitrary<each Part>.Draw) where Value == (repeat each Part) {
         self.init((repeat (each part).value)) {
             var count = 0
-            for _ in repeat each part { count += 1 }
+            func counted<Item>(_: Arbitrary<Item>.Draw) { count += 1 }
+            repeat counted(each part)
             return AnySequence(
                 (0..<count).lazy.flatMap { position in
                     let rest = (repeat (each part).smaller.makeIterator())
@@ -108,17 +109,16 @@ extension Arbitrary.Draw {
         least: Cardinal = 0
     ) where Value == [Element] {
         self.init(parts.map(\.value)) {
-            let room = parts.count - Swift.min(parts.count, Int(clamping: least))
-            let sizes = sequence(first: room) { $0 / 2 }.lazy.prefix { $0 > 0 }
-            let shorter = sizes.flatMap { size in
+            let room = parts.dropFirst(Int(clamping: UInt(least))).count
+            let shorter = Arbitrary<Int>.Halves(rest: room).lazy.flatMap { size in
                 stride(from: 0, to: parts.count, by: size).lazy.map { start in
                     var kept = parts
-                    kept.removeSubrange(start..<Swift.min(start + size, parts.count))
+                    kept.removeSubrange(parts.indices.dropFirst(start).prefix(size))
                     return Self(kept, least: least)
                 }
             }
-            let simpler = parts.indices.lazy.flatMap { position in
-                parts[position].smaller.lazy.map { candidate in
+            let simpler = parts.enumerated().lazy.flatMap { position, part in
+                part.smaller.lazy.map { candidate in
                     var changed = parts
                     changed[position] = candidate
                     return Self(changed, least: least)
