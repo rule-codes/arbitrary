@@ -42,7 +42,7 @@ extension Arbitrary {
             var tried = Cardinal.zero
             while tried < attempts {
                 if let mapped = try make(&source).compactMap(transform) { return mapped }
-                tried += .one
+                tried = tried.add.saturating(.one)
             }
             throw .exhausted(attempts: attempts)
         }
@@ -162,7 +162,7 @@ extension Arbitrary {
                     parts.append(part)
                     tried = .zero
                 } else {
-                    tried += .one
+                    tried = tried.add.saturating(.one)
                 }
             }
             let draw = Arbitrary<[Value]>.Draw(parts, least: count.lowerBound).compactMap { values in

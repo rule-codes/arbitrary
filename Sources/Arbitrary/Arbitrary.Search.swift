@@ -38,7 +38,7 @@ extension Arbitrary.Search {
 
     public mutating func reject() {
         guard steps < limit, next != nil else { return }
-        steps += .one
+        steps = steps.add.saturating(.one)
         next = rest.next()
     }
 }
