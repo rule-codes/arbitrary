@@ -15,13 +15,6 @@
   },
   {
     "place": "Sources/Arbitrary/Arbitrary.Draw.swift init precondition",
-    "digest": "814a2ccdbf25e215-2e0721fd5fb9bf6b",
-    "claim": "safe",
-    "reason": "The count handed over is `Int(clamping: UInt(least))`: an Int made from a UInt is never negative.",
-    "writer": 9898
-  },
-  {
-    "place": "Sources/Arbitrary/Arbitrary.Draw.swift init precondition",
     "digest": "0605e09036866db8-2e0721fd5fb9bf6b",
     "claim": "safe",
     "reason": "size comes from `Arbitrary<Int>.Halves(rest: room)`, whose next() returns nothing once `guard rest > 0` fails, so it is at least 1.",
@@ -81,13 +74,6 @@
     "digest": "405d430006e13c87-cea2c91b98dd0353",
     "claim": "safe",
     "reason": "Each step of `for (weight, option) in options` adds `UInt128(UInt(weight))`, below 2^64, and an array has fewer than 2^63 elements, so the sum stays below 2^127.",
-    "writer": 9898
-  },
-  {
-    "place": "Sources/Arbitrary/Random.Seeded.swift count range",
-    "digest": "8a33fd25b0adeb39-e76ab6816b265476",
-    "claim": "safe",
-    "reason": "The upper bound is `Swift.max(least, UInt(range.upperBound))`, which is never below least.",
     "writer": 9898
   },
   {
