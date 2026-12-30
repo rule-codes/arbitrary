@@ -77,13 +77,6 @@
     "writer": 9898
   },
   {
-    "place": "Sources/Arbitrary/Swift.BinaryFloatingPoint.swift scales unseen",
-    "digest": "0e4339c2ebefb204-797d480a667fdf73",
-    "claim": "safe",
-    "reason": "sequence(first:next:) takes every value and calls its closure for the next. It is handed 1 and `{ $0 + $0 }`, which adds two floating-point numbers and gives infinity where the sum is too large.",
-    "writer": 9898
-  },
-  {
     "place": "Sources/Arbitrary/Arbitrary.scalar.swift Arbitrary<Unicode.Scalar>.scalar unrun",
     "digest": "f72e0f6118fa5c3b",
     "claim": "unreachable",
