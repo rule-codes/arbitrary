@@ -108,7 +108,7 @@ extension Arbitrary.Draw {
         _ parts: [Arbitrary<Element>.Draw],
         least: Cardinal = 0
     ) where Value == [Element] {
-        self.init(parts.map(\.value)) {
+        self.init(parts.map { $0.value }) {
             let room = parts.dropFirst(Int(clamping: UInt(least))).count
             let shorter = Arbitrary<Int>.Halves(rest: room).lazy.flatMap { size in
                 stride(from: 0, to: parts.count, by: size).lazy.map { start in
